@@ -121,7 +121,7 @@ def _query_chunk_attention(
             (0, chunk_idx, 0),
             (batch_x_heads, kv_chunk_size, v_channels_per_head)
         )
-        if mask is not None:
+        if mask is not None and mask.size(-1) != 1:
             mask = mask[:, :, chunk_idx:chunk_idx + kv_chunk_size]
 
         return summarize_chunk(query, key_chunk, value_chunk, mask=mask)
@@ -240,8 +240,8 @@ def efficient_dot_product_attention(
         )
 
     def get_mask_chunk(chunk_idx: int) -> Tensor:
-        if mask is None:
-            return None
+        if mask is None or mask.size(-2) == 1:
+            return mask
         chunk = min(query_chunk_size, q_tokens)
         return mask[:, chunk_idx:chunk_idx + chunk]
 
